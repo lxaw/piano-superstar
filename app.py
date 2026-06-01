@@ -263,13 +263,20 @@ def gen_notes_q(chord,_):
     # build why
     iv_parts=ivs.split(", "); iv_disp="  .  ".join(iv_parts)
     type_why={
-        "major":     "A major chord stacks a major 3rd (4 semitones) then a minor 3rd (3 st) on top.",
-        "minor":     "A minor chord stacks a minor 3rd (3 semitones) then a major 3rd (4 st) on top.",
-        "diminished":"A diminished chord stacks two minor 3rds (3 + 3 semitones).",
-        "augmented": "An augmented chord stacks two major 3rds (4 + 4 semitones).",
-        "dominant7": "Dom7 = major triad + minor 7th (intervals 0-4-7-10).",
-        "major7":    "Maj7 = major triad + major 7th (intervals 0-4-7-11).",
-        "minor7":    "Min7 = minor triad + minor 7th (intervals 0-3-7-10).",
+        "major":     ("Major: root + major 3rd (4 st) + perfect 5th (7 st). Bright, resolved sound.\n"
+                      "The major 3rd is wide — it's what gives major chords their open, happy quality."),
+        "minor":     ("Minor: root + minor 3rd (3 st) + perfect 5th (7 st). Darker, more pensive.\n"
+                      "Lowering the 3rd by just one semitone from major shifts the emotional color significantly."),
+        "diminished":("Diminished: root + minor 3rd (3 st) + diminished 5th (6 st). Very tense.\n"
+                      "The tritone (6 st gap) is the most dissonant interval — it strongly wants to resolve."),
+        "augmented": ("Augmented: root + major 3rd (4 st) + augmented 5th (8 st). Unstable, floating.\n"
+                      "Raising the 5th creates symmetry (two equal 4 st gaps) and a dreamy tension."),
+        "dominant7": ("Dom7: major triad + minor 7th (0-4-7-10). The tension chord of tonal music.\n"
+                      "The major 3rd and minor 7th together form a tritone — the strongest pull toward I."),
+        "major7":    ("Maj7: major triad + major 7th (0-4-7-11). Lush, dreamy, no strong pull.\n"
+                      "The 7th is only one semitone below the octave, blending smoothly rather than clashing."),
+        "minor7":    ("Min7: minor triad + minor 7th (0-3-7-10). Mellow and versatile.\n"
+                      "Found everywhere in jazz and soul — as the ii chord in major, or i in minor keys."),
     }
     why_line=type_why.get(ctype,"")
     why=f"Intervals: {iv_disp}\n{why_line}"
@@ -287,13 +294,20 @@ def gen_intervals_q(chord,_):
     wrongs=[o for o in pool if o!=correct]; random.shuffle(wrongs)
     opts,ci=shuffle_opts(correct,wrongs)
     iw={
-        "major":     "0-4-7: root, major 3rd (+4 st), perfect 5th (+7 st).",
-        "minor":     "0-3-7: root, minor 3rd (+3 st), perfect 5th (+7 st).",
-        "diminished":"0-3-6: two stacked minor 3rds; both 3rd and 5th are lowered.",
-        "augmented": "0-4-8: two stacked major 3rds; the 5th is raised by a semitone.",
-        "dominant7": "0-4-7-10: major triad + minor 7th. Creates strong tension resolving to I.",
-        "major7":    "0-4-7-11: major triad + major 7th. Lush, stable sound.",
-        "minor7":    "0-3-7-10: minor triad + minor 7th. Common in jazz and soul.",
+        "major":     ("0-4-7: count up 4 semitones for the major 3rd, then 3 more for the perfect 5th.\n"
+                      "The wide 3rd gives it a bright, resolved sound. Think: C → E → G."),
+        "minor":     ("0-3-7: count up 3 semitones for the minor 3rd, then 4 more for the perfect 5th.\n"
+                      "The narrow 3rd gives it a darker, more pensive sound. Think: C → Eb → G."),
+        "diminished":("0-3-6: two stacked minor 3rds (3 + 3 semitones). Both 3rd and 5th are narrowed.\n"
+                      "The diminished 5th (tritone) creates maximum tension — it wants to resolve outward."),
+        "augmented": ("0-4-8: two stacked major 3rds (4 + 4 semitones). The 5th is raised one semitone.\n"
+                      "The augmented 5th creates an unstable, floating quality — it pulls inward to resolve."),
+        "dominant7": ("0-4-7-10: major triad + minor 7th (2 semitones below the octave).\n"
+                      "The clash between the major 3rd and minor 7th creates tension that strongly resolves to I."),
+        "major7":    ("0-4-7-11: major triad + major 7th (1 semitone below the octave).\n"
+                      "The 7th is almost the octave, giving a lush, dreamy sound with no strong resolution urge."),
+        "minor7":    ("0-3-7-10: minor triad + minor 7th. Soft and melancholic.\n"
+                      "Common as the ii chord in major keys and the i chord in minor — very versatile in jazz."),
     }
     why=iw.get(ctype,"")
     return QuizQ(f"Chord type for intervals  {disp}?",opts,ci,
@@ -308,9 +322,18 @@ def gen_degree_q(chord,_):
     wrongs=[n for n in ROOTS if n!=correct]; random.shuffle(wrongs)
     opts,ci=shuffle_opts(correct,wrongs[:3])
     degree_why={
-        "3rd": "The 3rd determines chord quality: major 3rd (4 st) = major, minor 3rd (3 st) = minor.",
-        "5th": "The 5th is usually perfect (7 st above root). Dim chords lower it; aug chords raise it.",
-        "7th": "The 7th extends the triad: minor 7th (10 st) = dom7/min7, major 7th (11 st) = maj7.",
+        "3rd": ("The 3rd is 4 semitones above the root (major) or 3 semitones (minor).\n"
+                "It's called the 3rd because it's the 3rd step of the scale: C D E — E is the 3rd of C.\n"
+                "A major 3rd (4 st) gives brightness; a minor 3rd (3 st, one semitone lower) sounds darker.\n"
+                "This single note shift is what makes C major vs C minor feel completely different."),
+        "5th": ("The 5th is 7 semitones above the root — called 'perfect' because it's the same in major and minor.\n"
+                "It reinforces the root and gives the chord its sense of weight and stability.\n"
+                "Diminished chords lower it by one semitone (6 st), making the chord feel tense.\n"
+                "Augmented chords raise it by one semitone (8 st), creating an unstable, floating quality."),
+        "7th": ("The 7th adds color above the triad. It's the 7th step of the scale above the root.\n"
+                "A major 7th (11 st) is just one semitone below the octave — lush, dreamy sound (maj7).\n"
+                "A minor 7th (10 st) is two semitones below the octave — bluesy and tense (dom7, min7).\n"
+                "Dom7 chords (major triad + minor 7th) create strong pull toward resolution."),
     }
     why=degree_why.get(dl,"")
     all_notes=", ".join(notes)
@@ -338,9 +361,14 @@ def gen_inversion_q(chord,_):
     chord_w=[n for n in notes[:3] if n!=bass]; extra=[n for n in ROOTS if n not in notes[:3]]
     random.shuffle(extra); opts,ci=shuffle_opts(bass,chord_w+extra[:1])
     inv_why={
-        "root position": "Root position: the root is in the bass. Strongest, most stable voicing.",
-        "1st inversion": "1st inversion: the 3rd is in the bass. Lighter feel; the root has 'moved up'.",
-        "2nd inversion": "2nd inversion: the 5th is in the bass. Unstable — often used as a passing chord.",
+        "root position": ("Root position: the root is the lowest note. The most grounded, stable voicing.\n"
+                          "You hear the chord's 'home' note at the bottom, which reinforces its identity."),
+        "1st inversion": ("1st inversion: the 3rd is in the bass (root moved to the top).\n"
+                          "Slightly lighter and less final than root position — good for smooth bass movement.\n"
+                          "Example: C major 1st inversion has E in the bass: E-G-C."),
+        "2nd inversion": ("2nd inversion: the 5th is in the bass (root and 3rd both moved up).\n"
+                          "Feels unstable and 'in motion' — often used as a passing or cadential chord.\n"
+                          "Example: C major 2nd inversion has G in the bass: G-C-E."),
     }
     why=inv_why.get(names[ii],"")
     all_notes=", ".join(notes[:3])
@@ -416,15 +444,15 @@ class App:
             self.note_buttons[root]=Rect(sx+col*(bw+gap),120+row*(bh+gap),bw,bh)
         bw2,bh2,g2=178,32,8; tw2=3*bw2+2*g2; sx2=(W-tw2)//2
         self.btn_rand={
-            MODE_FINGERING:Rect(sx2,         228,bw2,bh2),
-            MODE_EAR:      Rect(sx2+bw2+g2,  228,bw2,bh2),
-            MODE_STAFF:    Rect(sx2+2*(bw2+g2),228,bw2,bh2),
+            MODE_FINGERING:Rect(sx2,         238,bw2,bh2),
+            MODE_EAR:      Rect(sx2+bw2+g2,  238,bw2,bh2),
+            MODE_STAFF:    Rect(sx2+2*(bw2+g2),238,bw2,bh2),
         }
         bw3,bh3,g3=204,32,6; tw3=3*bw3+2*g3; sx3=(W-tw3)//2
         self.btn_quiz={}
         for i,mode in enumerate(QUIZ_MODES):
             col,row=i%3,i//3
-            self.btn_quiz[mode]=Rect(sx3+col*(bw3+g3),318+row*(bh3+g3),bw3,bh3)
+            self.btn_quiz[mode]=Rect(sx3+col*(bw3+g3),328+row*(bh3+g3),bw3,bh3)
 
     def _draw_menu(self):
         s=self.screen; s.fill(BG); mx,my=pygame.mouse.get_pos()
@@ -438,7 +466,7 @@ class App:
             win_btn(s,rect,root,self.f_nb,hover=hover,bg=clr,fg=TEXT)
 
         # Random Practice
-        groupbox(s,Rect(10,220,W-20,56),"Random Practice",self.f_hint,
+        groupbox(s,Rect(10,228,W-20,58),"Random Practice",self.f_hint,
                  label_clr=TB["ear"][0])
         lbls={MODE_FINGERING:"Fingering",MODE_EAR:"Ear Training",MODE_STAFF:"Staff Reading"}
         clrs={MODE_FINGERING:TB["fingering"][0],MODE_EAR:TB["ear"][0],MODE_STAFF:TB["staff"][0]}
@@ -447,7 +475,7 @@ class App:
                     bg=clrs[mode],fg=TITLE_FG)
 
         # Theory Quizzes
-        groupbox(s,Rect(10,286,W-20,110),"Theory Quizzes",self.f_hint,
+        groupbox(s,Rect(10,296,W-20,110),"Theory Quizzes",self.f_hint,
                  label_clr=TB["quiz_keyboard"][0])
         for i,(mode,rect) in enumerate(self.btn_quiz.items()):
             clr=list(MODE_CLR.values())[i+3]
@@ -686,7 +714,7 @@ class App:
 
     def _draw_statusbar(self,s,idx,total):
         statusbar(s,Rect(0,H-STATUSBAR_H,W,STATUSBAR_H),
-                  "  [R] Audio   [T] Notes   [M] Menu   [F] Fullscreen",self.f_hint)
+                  "  [R] Audio   [T] Notes   [D/M] Menu   [F] Fullscreen",self.f_hint)
         progress_bar(s,Rect(W-162,H-STATUSBAR_H+3,152,STATUSBAR_H-6),idx+1,total,self.f_prog)
 
     # ── Main loop ─────────────────────────────────────────────────────────────
@@ -702,10 +730,10 @@ class App:
                         self.fullscreen=not self.fullscreen
                         flags=pygame.FULLSCREEN if self.fullscreen else 0
                         self.screen=pygame.display.set_mode((W,H) if not self.fullscreen else (0,0),flags)
-                    if k==pygame.K_ESCAPE:
+                    if k==pygame.K_ESCAPE or k==pygame.K_d:
                         if self.note_mode_overlay: self.note_mode_overlay=None
                         elif self.state in (self.TEST,self.QUIZ): self.state=self.MENU; self.active_mode="menu"
-                        else: pygame.quit(); sys.exit()
+                        elif k==pygame.K_ESCAPE: pygame.quit(); sys.exit()
                     if self.state==self.TEST:
                         if k==pygame.K_SPACE:
                             if not self.revealed: self._reveal()
