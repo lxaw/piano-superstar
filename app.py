@@ -22,7 +22,13 @@ pygame.mixer.init()
 from pygame import Rect
 from PIL import Image
 
-PIANO_ASSETS = os.path.join(os.path.dirname(__file__), "..", "piano", "assets", "chords")
+# When frozen by PyInstaller the assets are bundled inside sys._MEIPASS;
+# in development they live in the sibling piano/ directory.
+if getattr(sys, "frozen", False):
+    PIANO_ASSETS = os.path.join(sys._MEIPASS, "chords")
+else:
+    PIANO_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "piano", "assets", "chords")
 CHORD_ORDER  = ["major","minor","dominant7","major7","minor7","diminished","augmented"]
 ROOTS        = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"]
 
