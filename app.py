@@ -232,8 +232,12 @@ STATUSBAR_H = 22
 # ── Quiz generators ───────────────────────────────────────────────────────────
 @dataclass
 class QuizQ:
-    question:str; options:list; correct:int
-    image:object=None; explanation:str=""
+    question:    str
+    options:     list
+    correct:     int
+    image:       object = None
+    explanation: str   = ""   # one-line "answer = X"
+    why:         str   = ""   # multi-line theory explanation (use \n to separate lines)
 
 _ALL=None
 def _all():
@@ -244,6 +248,7 @@ def _all():
 def gen_notes_q(chord,_):
     info=parse_info(chord); root,short=short_chord(chord)
     correct=notes_clean(info["Notes"]); nc=len(info["Notes"].split(", "))
+    ivs=info.get("Intervals",""); _,_,ctype=chord.partition("_")
     same=[c for c in _all() if c.startswith(root+"_") and c!=chord]
     other=[c for c in _all() if not c.startswith(root+"_")]
     random.shuffle(same); random.shuffle(other)
@@ -255,7 +260,21 @@ def gen_notes_q(chord,_):
             if w not in seen: wrongs.append(w); seen.add(w)
         if len(wrongs)==3: break
     opts,ci=shuffle_opts(correct,wrongs)
-    return QuizQ(f"Notes of  {root} {short}?",opts,ci,explanation=f"{root} {short}:  {correct}")
+    # build why
+    iv_parts=ivs.split(", "); iv_disp="  .  ".join(iv_parts)
+    type_why={
+        "major":     "A major chord stacks a major 3rd (4 semitones) then a minor 3rd (3 st) on top.",
+        "minor":     "A minor chord stacks a minor 3rd (3 semitones) then a major 3rd (4 st) on top.",
+        "diminished":"A diminished chord stacks two minor 3rds (3 + 3 semitones).",
+        "augmented": "An augmented chord stacks two major 3rds (4 + 4 semitones).",
+        "dominant7": "Dom7 = major triad + minor 7th (intervals 0-4-7-10).",
+        "major7":    "Maj7 = major triad + major 7th (intervals 0-4-7-11).",
+        "minor7":    "Min7 = minor triad + minor 7th (intervals 0-3-7-10).",
+    }
+    why_line=type_why.get(ctype,"")
+    why=f"Intervals: {iv_disp}\n{why_line}"
+    return QuizQ(f"Notes of  {root} {short}?",opts,ci,
+                 explanation=f"{root} {short}:  {correct}",why=why)
 
 def gen_intervals_q(chord,_):
     info=parse_info(chord); _,_,ctype=chord.partition("_")
@@ -267,7 +286,18 @@ def gen_intervals_q(chord,_):
           if is7 else ["major","minor","dim","aug"])
     wrongs=[o for o in pool if o!=correct]; random.shuffle(wrongs)
     opts,ci=shuffle_opts(correct,wrongs)
-    return QuizQ(f"Chord type for intervals  {disp}?",opts,ci,explanation=f"({ivs}) = {correct}")
+    iw={
+        "major":     "0-4-7: root, major 3rd (+4 st), perfect 5th (+7 st).",
+        "minor":     "0-3-7: root, minor 3rd (+3 st), perfect 5th (+7 st).",
+        "diminished":"0-3-6: two stacked minor 3rds; both 3rd and 5th are lowered.",
+        "augmented": "0-4-8: two stacked major 3rds; the 5th is raised by a semitone.",
+        "dominant7": "0-4-7-10: major triad + minor 7th. Creates strong tension resolving to I.",
+        "major7":    "0-4-7-11: major triad + major 7th. Lush, stable sound.",
+        "minor7":    "0-3-7-10: minor triad + minor 7th. Common in jazz and soul.",
+    }
+    why=iw.get(ctype,"")
+    return QuizQ(f"Chord type for intervals  {disp}?",opts,ci,
+                 explanation=f"({ivs}) = {correct}",why=why)
 
 def gen_degree_q(chord,_):
     info=parse_info(chord); root,short=short_chord(chord)
@@ -277,7 +307,15 @@ def gen_degree_q(chord,_):
     dl,di=random.choice(choices); correct=notes[di]
     wrongs=[n for n in ROOTS if n!=correct]; random.shuffle(wrongs)
     opts,ci=shuffle_opts(correct,wrongs[:3])
-    return QuizQ(f"{dl} of  {root} {short}?",opts,ci,explanation=f"{dl} of {root} {short} = {correct}")
+    degree_why={
+        "3rd": "The 3rd determines chord quality: major 3rd (4 st) = major, minor 3rd (3 st) = minor.",
+        "5th": "The 5th is usually perfect (7 st above root). Dim chords lower it; aug chords raise it.",
+        "7th": "The 7th extends the triad: minor 7th (10 st) = dom7/min7, major 7th (11 st) = maj7.",
+    }
+    why=degree_why.get(dl,"")
+    all_notes=", ".join(notes)
+    return QuizQ(f"{dl} of  {root} {short}?",opts,ci,
+                 explanation=f"{dl} of {root} {short} = {correct}  (all notes: {all_notes})",why=why)
 
 def gen_keyboard_q(chord,_):
     root,_=short_chord(chord); correct=chord_display(chord)
@@ -287,7 +325,10 @@ def gen_keyboard_q(chord,_):
     opts,ci=shuffle_opts(correct,(same+other)[:3])
     kb=os.path.join(PIANO_ASSETS,chord,"keyboard.png")
     img=load_img(kb,520,110) if os.path.exists(kb) else None
-    return QuizQ("Name this chord:",opts,ci,image=img,explanation=f"Keys shown = {correct}")
+    info=parse_info(chord); ns=notes_clean(info.get("Notes",""))
+    why=f"Notes: {ns}\nLook for the pattern of gaps between highlighted keys — that's the interval structure."
+    return QuizQ("Name this chord:",opts,ci,image=img,
+                 explanation=f"Keys shown = {correct}",why=why)
 
 def gen_inversion_q(chord,_):
     info=parse_info(chord); root,short=short_chord(chord)
@@ -296,25 +337,38 @@ def gen_inversion_q(chord,_):
     ii=random.randint(0,2); names=["root position","1st inversion","2nd inversion"]; bass=notes[ii]
     chord_w=[n for n in notes[:3] if n!=bass]; extra=[n for n in ROOTS if n not in notes[:3]]
     random.shuffle(extra); opts,ci=shuffle_opts(bass,chord_w+extra[:1])
+    inv_why={
+        "root position": "Root position: the root is in the bass. Strongest, most stable voicing.",
+        "1st inversion": "1st inversion: the 3rd is in the bass. Lighter feel; the root has 'moved up'.",
+        "2nd inversion": "2nd inversion: the 5th is in the bass. Unstable — often used as a passing chord.",
+    }
+    why=inv_why.get(names[ii],"")
+    all_notes=", ".join(notes[:3])
     return QuizQ(f"{root} {short}  [{names[ii]}]\nBass note?",opts,ci,
-                 explanation=f"{names[ii]} bass = {bass}")
+                 explanation=f"{names[ii]} bass = {bass}  (chord tones: {all_notes})",why=why)
 
 def gen_diatonic_q(chord,_):
     key=random.choice(ROOTS); diat=diatonic_chords(key)
     dset={(r,q) for r,q in diat}; sq={"major":"major","minor":"minor","diminished":"dim"}
+    scale_notes=[SEMI_NOTE[(NOTE_SEMI[key]+s)%12] for s in SCALE_STEPS]
+    scale_str="  ".join(f"{n}({ROMAN_NUMS[i]})" for i,n in enumerate(scale_notes))
     if random.random()<0.5:
         cr,cq=random.choice(diat); correct=f"{cr} {sq[cq]}"
         non=[f"{r} {sq[q]}" for r in ROOTS for q in sq if (r,q) not in dset]
         random.shuffle(non); opts,ci=shuffle_opts(correct,non[:3])
         idx=next(i for i,(r,q) in enumerate(diat) if r==cr and q==cq)
+        why=(f"{key} major scale: {scale_str}\n"
+             f"Each scale degree builds a chord: I=maj, ii=min, iii=min, IV=maj, V=maj, vi=min, vii*=dim.")
         return QuizQ(f"Diatonic to  {key} major?",opts,ci,
-                     explanation=f"{correct} = {ROMAN_NUMS[idx]} in {key}")
+                     explanation=f"{correct} = {ROMAN_NUMS[idx]} in {key}",why=why)
     else:
         ri=random.randint(0,6); cr,cq=diat[ri]; correct=f"{cr} {sq[cq]}"
         others=[f"{r} {sq[q]}" for i,(r,q) in enumerate(diat) if i!=ri]
         random.shuffle(others); opts,ci=shuffle_opts(correct,others[:3])
+        why=(f"{key} major scale: {scale_str}\n"
+             f"Each scale degree builds a chord: I=maj, ii=min, iii=min, IV=maj, V=maj, vi=min, vii*=dim.")
         return QuizQ(f"{ROMAN_NUMS[ri]} chord in  {key} major?",opts,ci,
-                     explanation=f"{ROMAN_NUMS[ri]} in {key} = {correct}")
+                     explanation=f"{ROMAN_NUMS[ri]} in {key} = {correct}",why=why)
 
 QUIZ_GEN={QUIZ_NOTES:gen_notes_q,QUIZ_INTERVALS:gen_intervals_q,QUIZ_DEGREE:gen_degree_q,
           QUIZ_KEYBOARD:gen_keyboard_q,QUIZ_INVERSION:gen_inversion_q,QUIZ_DIATONIC:gen_diatonic_q}
@@ -605,7 +659,12 @@ class App:
             fb_txt="CORRECT !" if self.selected==q.correct else "INCORRECT"
             fb=self.f_mid.render(fb_txt,True,fb_clr); y+=self._cblit(s,fb,cx,y)+3
             if q.explanation:
-                ex=self.f_hint.render(q.explanation,True,DIM_TEXT); self._cblit(s,ex,cx,y); y+=ex.get_height()+3
+                ex=self.f_hint.render(q.explanation,True,DIM_TEXT); self._cblit(s,ex,cx,y); y+=ex.get_height()+4
+            if q.why:
+                for line in q.why.split("\n"):
+                    if line.strip():
+                        wl=self.f_hint.render(line,True,DIM_TEXT); self._cblit(s,wl,cx,y); y+=wl.get_height()+2
+                y+=4
             nxt=self.f_hint.render("[SPACE] or [->] for next",True,DIM_TEXT); self._cblit(s,nxt,cx,y)
 
         self._draw_statusbar(s,self.quiz_idx,len(self.quiz_list))
